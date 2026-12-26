@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Edge nginx terminates TLS and proxies to 127.0.0.1:${APP_PORT}; trust it so
+        // generated URLs/cookies see the original https scheme/host.
+        $middleware->trustProxies(at: '*');
         $middleware->api(prepend: [SimulatedTime::class]);
         $middleware->throttleApi();
         $middleware->alias([
